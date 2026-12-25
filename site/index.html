@@ -7,8 +7,8 @@
   <meta name="description" content="在 Ubuntu 本地转写面试官的提问，可选 DeepSeek 校对并结合简历生成简短参考回答。手机扫码查看，无需安装 App。">
   <meta name="theme-color" content="#ffffff">
   <link rel="canonical" href="https://haonox.github.io/SinkCast/">
-  <meta property="og:title" content="SinkCast · 电脑听题，手机看回答">
-  <meta property="og:description" content="面向一对一远程面试的 Ubuntu 实时中文字幕工具。">
+  <meta property="og:title" content="SinkCast · 远程面试实时字幕与手机问答">
+  <meta property="og:description" content="用手机扫描电脑终端里的二维码，就能实时看到面试官的问题和 DeepSeek 给出的参考答案。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://haonox.github.io/SinkCast/">
   <meta property="og:image" content="https://haonox.github.io/SinkCast/preview.png">
@@ -52,8 +52,11 @@
     <div class="wrap hero-inner">
       <div class="intro">
         <a class="release" href="https://github.com/haonox/SinkCast/releases/latest"><span></span>v0.1.0 已发布<svg><use href="#next"/></svg></a>
-        <h1>电脑听题，<br><em>手机看回答。</em></h1>
-        <p>为一对一远程面试打造。SinkCast 在本地实时转写中文，结合简历和岗位要求，把简短的参考回答送到手机。</p>
+        <h1>在你用来面试的电脑上，<br><em>下载 SinkCast。</em></h1>
+        <p>跟着<a href="#start">「快速开始」</a>装好语音模型，配置好 DeepSeek API Key，再填上你的简历和这次面试的岗位 JD。想自定义系统提示词的话，改完源码再编译一次就行。</p>
+        <p>让手机和电脑连上同一个可信的局域网，然后在电脑上运行 <code>./bin/sinkcast start --phone</code>。</p>
+        <p>用手机扫一下终端里生成的二维码，再把终端最小化，让 SinkCast 在后台运行。这样，你就能在手机上实时看到<strong>面试官的问题和 DeepSeek 给出的参考答案</strong>了。至于手机放在什么地方，由你来决定。</p>
+        <p>关于这个项目，有什么疑问就去看看<a href="https://github.com/haonox/SinkCast/blob/main/doc/technical-report.md">技术报告</a>吧，那里有一切你想要的答案。</p>
         <div class="actions">
           <a class="button primary" href="https://github.com/haonox/SinkCast/releases/download/v0.1.0/sinkcast-v0.1.0-linux-amd64.tar.gz"><svg><use href="#down"/></svg>下载 Ubuntu 版</a>
           <button type="button" class="button secondary" id="try"><svg><use href="#play"/></svg>体验演示</button>
