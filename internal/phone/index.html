@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SinkCast · 实时问答</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg:#f3f5f9; --card:#fff; --ink:#17213b; --muted:#63718a; --line:#e2e7f0;
+  --blue:#2956d9; --tint:#edf2ff; --green:#08765c; --dot:#10b783; --amber:#a45108;
+  --size:19px;
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --bg:#0e1421; --card:#182236; --ink:#eef3ff; --muted:#abb9d3; --line:#2a384f;
+    --blue:#9bb9ff; --tint:#1f3052; --green:#62debd; --amber:#ffbf78;
+  }
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif }
+header { position:sticky; top:0; z-index:2; background:var(--bg); padding-top:env(safe-area-inset-top) }
+nav,main { max-width:720px; margin:auto; padding:0 clamp(16px,4vw,28px) }
+nav,.meta,.brand,.label,#status,summary {display:flex; align-items:center}
+nav { position:relative; height:76px; gap:16px }
+.brand { font-size:21px; letter-spacing:-.8px; font-weight:750; gap:9px; margin-right:auto }
+.logo {width:32px; height:32px; background:#2e59de; color:white; border-radius:10px; padding:4px}
+#status { font-size:13px; color:var(--muted); gap:7px; font-weight:550 }
+#status:before {content:""; width:7px; height:7px; border-radius:50%; background:currentColor}
+#status.live {color:var(--green)}
+#status.live:before {background:var(--dot);box-shadow:0 0 0 4px #10b7831a}
+#status.off {color:var(--amber)}
+button {background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:12px; cursor:pointer; min-height:42px; font:inherit}
+#size {width:44px; flex-shrink:0; font-weight:600}
+#size[aria-expanded=true], #sizeOptions button[aria-pressed=true] {background:var(--tint); color:var(--blue); border-color:var(--blue)}
+#sizeOptions {
+  position:absolute; top:calc(100% - 6px); right:clamp(16px,4vw,28px);
+  width:min(330px,100% - 32px); padding:12px; background:var(--card);
+  border:1px solid var(--line); border-radius:16px; box-shadow:0 8px 28px #10192f26;
+  display:grid; grid-template-columns:repeat(5,1fr); gap:6px;
+}
+#sizeOptions button {min-height:46px; padding:0; font-size:15px; font-weight:550; border-radius:10px}
+#sizeOptions button[aria-pressed=true] {font-weight:700}
+main { padding-bottom:calc(56px + env(safe-area-inset-bottom)) }
+#latest, details, #empty {border:1px solid var(--line); border-radius:20px; background:var(--card); box-shadow:0 3px 10px #162d6005}
+#latest {padding:clamp(18px,5vw,28px)}
+.meta { justify-content:space-between; font-size:14px; color:var(--muted); font-variant-numeric:tabular-nums }
+.meta b {font-size:13px; background:var(--tint); color:var(--blue); padding:5px 10px; border-radius:8px}
+h1,p,h2 {margin:0; overflow-wrap:anywhere}
+h1 {font-size:calc(var(--size) + 3px); margin:16px 0 20px; line-height:1.52; font-weight:680}
+.label {gap:7px; font-size:14px; font-weight:650; color:var(--blue); border-top:1px solid var(--line); padding:19px 0 10px}
+p {font-size:var(--size);line-height:1.73;white-space:pre-wrap}
+.note {font-size:16px; color:var(--muted)}
+.pending {font-size:16px; color:var(--muted)}
+.pending:after {content:"…"; animation:pulse 1.5s ease-in-out infinite}
+h2 {font-size:15px; color:var(--muted); font-weight:550; margin:28px 3px 12px}
+details {border-radius:15px; margin-bottom:10px}
+summary {list-style:none; padding:16px; cursor:pointer; gap:12px; line-height:1.55}
+summary::-webkit-details-marker {display:none}
+summary b {color:var(--muted);font-size:13px; font-variant-numeric:tabular-nums}
+summary span {flex:1; font-size:calc(var(--size) - 2px); overflow-wrap:anywhere}
+details:not([open]) summary span {display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+summary:after {content:""; width:7px; height:7px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(45deg); margin:-3px 2px 0 0}
+details[open] summary:after {transform:rotate(225deg)}
+details p {padding:14px 0 17px; margin:0 16px; border-top:1px solid var(--line); font-size:calc(var(--size) - 1px)}
+body.compact #latest {padding:15px}
+body.compact #question {margin:10px 0 12px; line-height:1.45}
+body.compact .label {padding:12px 0 6px}
+body.compact p {line-height:1.55}
+#empty {padding:64px 18px; text-align:center; margin-top:5vh}
+#empty h1 {margin:22px 0 8px}
+#empty p {color:var(--muted);font-size:15px}
+#empty .logo {width:60px; height:60px; border-radius:19px; padding:10px; color:var(--blue); background:var(--tint)}
+#top {position:fixed; bottom:calc(20px + env(safe-area-inset-bottom)); right:20px; padding:0 18px; color:var(--blue); box-shadow:0 4px 16px #17213b17}
+@keyframes pulse {50%{opacity:.22}}
+@media(prefers-reduced-motion:reduce){.pending:after{animation:none}}
+[hidden] {display:none!important}
+</style>
+</head>
+<body>
+<header><nav>
+  <div class="brand">
+    <svg viewBox="0 0 24 24" class="logo" aria-hidden="true"><path id="wave" d="M3 10v4m4.5-9v14M12 2v20m4.5-15v10m4.5-7v4" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+    SinkCast
+  </div>
+  <div id="status" role="status">连接中</div>
+  <button id="size" aria-expanded="false" aria-controls="sizeOptions" aria-label="调整字号"><small>A</small>A</button>
+  <div id="sizeOptions" role="group" aria-label="字号" hidden>
+    <button value="14">特小</button>
+    <button value="16">小</button>
+    <button value="19" aria-pressed="true">标准</button>
+    <button value="21">大</button>
+    <button value="23">特大</button>
+  </div>
+</nav></header>
+<main>
+  <section id="empty">
+    <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><use href="#wave"/></svg>
+    <h1 id="message">正在连接电脑</h1><p id="hint">请保持手机与电脑在同一局域网。</p>
+  </section>
+  <section id="latest" hidden aria-live="polite">
+    <div class="meta"><b id="number"></b><time id="at"></time></div>
+    <h1 id="question"></h1>
+    <div class="label"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6 4V5a1 1 0 0 1 1-1Z"/><path d="M7 9h10m-10 4h6"/></svg>AI 参考回答</div>
+    <p id="answer"></p>
+  </section>
+  <section id="previous" hidden><h2>此前提问</h2><div id="history"></div></section>
+  <button id="top" hidden>↑ 回到最新</button>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const key = location.hash.slice(1);
+const pad = n => String(n).padStart(2,'0');
+function stamp(s) { return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(pad).join(':'); }
+function statusText(text, cls='') {
+  byId('status').textContent = text;
+  byId('status').className = cls;
+}
+function message(title,hint) {
+  byId('latest').hidden = byId('previous').hidden = true;
+  byId('empty').hidden = false;
+  byId('message').textContent = title;
+  byId('hint').textContent = hint;
+}
+function answer(node,item) {
+  node.className = item.answer ? '' : item.notice ? 'note' : 'pending';
+  node.textContent = item.answer || item.notice || '正在生成回答';
+}
+function render(items) {
+  statusText('已连接','live');
+  if (!items.length) {
+    message('等待面试官提问','收到问题后，参考回答会显示在这里。');
+    return;
+  }
+  const current = items.pop();
+  byId('empty').hidden = true;
+  byId('latest').hidden = false;
+  byId('number').textContent = '问题 ' + pad(current.number);
+  byId('at').textContent = stamp(current.at);
+  byId('question').textContent = current.question;
+  answer(byId('answer'),current);
+  const history = byId('history');
+  byId('previous').hidden = !items.length;
+  const old = new Map(Array.from(history.children, el => [Number(el.dataset.number),el]));
+  for (const item of items) {
+    let row = old.get(item.number);
+    if (!row) {
+      row = document.createElement('details');
+      row.dataset.number = item.number;
+      const head = document.createElement('summary');
+      const n = document.createElement('b');
+      n.textContent = pad(item.number);
+      const title = document.createElement('span');
+      title.textContent = item.question;
+      head.append(n,title);
+      row.append(head,document.createElement('p'));
+      history.prepend(row);
+    }
+    answer(row.lastElementChild,item);
+    old.delete(item.number);
+  }
+  old.forEach(el => el.remove());
+}
+const sizeButton = byId('size'), sizeOptions = byId('sizeOptions');
+const sizes = Array.from(sizeOptions.children);
+const defaultSize = sizeOptions.querySelector('[aria-pressed=true]');
+function applySize(choice) {
+  document.body.style.setProperty('--size',choice.value+'px');
+  document.body.classList.toggle('compact',Number(choice.value)<Number(defaultSize.value));
+  sizeButton.setAttribute('aria-label','调整字号，当前为'+choice.textContent);
+  for (const option of sizes) option.setAttribute('aria-pressed',String(option===choice));
+}
+function showSizes(open) {
+  sizeOptions.hidden = !open;
+  sizeButton.setAttribute('aria-expanded',String(open));
+}
+let savedSize;
+try { savedSize = localStorage.getItem('sinkcast.fontSize'); } catch {}
+applySize(sizes.find(option=>option.value===savedSize) || defaultSize);
+sizeButton.onclick = () => showSizes(sizeOptions.hidden);
+for (const option of sizes) {
+  option.onclick = () => {
+    applySize(option);
+    try { localStorage.setItem('sinkcast.fontSize',option.value); } catch {}
+    showSizes(false);
+    sizeButton.focus({preventScroll:true});
+  };
+}
+document.addEventListener('click',event=>{
+  if (!sizeButton.contains(event.target) && !sizeOptions.contains(event.target)) showSizes(false);
+});
+document.addEventListener('keydown',event=>{
+  if (event.key==='Escape' && !sizeOptions.hidden) {
+    showSizes(false);
+    sizeButton.focus({preventScroll:true});
+  }
+});
+byId('top').onclick = () => window.scrollTo(0,0);
+addEventListener('scroll',() => byId('top').hidden = scrollY < 160,{passive:true});
+
+let active, retry, finished = false;
+function stop(reason) {
+  finished = true;
+  active?.abort();
+  statusText(reason,'off');
+  byId('question').textContent = byId('answer').textContent = '';
+  byId('history').replaceChildren();
+  message(reason,'请扫描电脑终端本次启动时显示的二维码。');
+}
+async function connect() {
+  if (finished) return;
+  if (!key) return stop('需要配对');
+  clearTimeout(retry);
+  active?.abort();
+  const request = active = new AbortController();
+  let watchdog;
+  const reset = () => {
+    clearTimeout(watchdog);
+    watchdog = setTimeout(() => request.abort(), 24000);
+  };
+  reset();
+  try {
+    const res = await fetch('/events',{headers:{Authorization:'Bearer '+key},cache:'no-store',signal:request.signal});
+    if (res.status===401) return stop('链接已失效');
+    if (!res.ok) throw Error();
+    const reader = res.body.getReader(), decoder = new TextDecoder();
+    let buffer='';
+    for (;;) {
+      const chunk=await reader.read();
+      if (chunk.done || active!==request) break;
+      reset();
+      buffer+=decoder.decode(chunk.value,{stream:true});
+      const lines=buffer.split('\n');
+      buffer=lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const data=line.slice(6);
+        if (data==='end') return stop('本次面试已结束');
+        render(JSON.parse(data));
+      }
+    }
+  } catch (_) {
+    // A network change or a suspended browser may have closed the stream.
+  } finally {
+    clearTimeout(watchdog);
+    if (!finished && active===request) {
+      statusText('正在重连','off');
+      retry=setTimeout(connect,2000);
+    }
+  }
+}
+addEventListener('online',connect);
+addEventListener('hashchange',()=>location.reload());
+document.addEventListener('visibilitychange',()=>{ if (!document.hidden) connect(); });
+connect();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Local builds, release bundles and test reports
+/bin/
+/dist/
+/sinkcast
+/coverage.out
+*.test
+
+# Local models, recordings and transcripts
+/models/
+/recordings/
+/transcripts/
+*.raw.txt
+
+# Credentials and interview materials
+.env
+.env.*
+/workspace/
+
+# Private development notes and local evaluation datasets
+/docs/
+/testdata/fleurs/

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 502" width="1200" height="502" role="img" aria-labelledby="title desc">
+  <title id="title">SinkCast · 面试实时字幕与手机问答</title>
+  <desc id="desc">左侧为语音波形，右侧为手机端关于消息重复消费的示例问答。</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".5">
+      <stop stop-color="#091630"/><stop offset=".58" stop-color="#11295a"/><stop offset="1" stop-color="#254e9f"/>
+    </linearGradient>
+    <linearGradient id="wave">
+      <stop stop-color="#5391ff"/><stop offset=".56" stop-color="#62dfed"/><stop offset="1" stop-color="#6cecc6"/>
+    </linearGradient>
+    <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#b8deff" opacity=".15"/>
+    </pattern>
+    <clipPath id="canvas"><rect width="1200" height="502" rx="28"/></clipPath>
+    <path id="mark" d="M0 0v8m10-20v32m10-40v48m10-40v32m10-20v8" stroke="white" fill="none" stroke-width="6" stroke-linecap="round"/>
+  </defs>
+  <g clip-path="url(#canvas)" font-family="Inter, Arial, 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <rect width="1200" height="502" fill="url(#bg)"/>
+    <rect x="460" width="740" height="502" fill="url(#grid)"/>
+    <g fill="none" stroke="#88afff" opacity=".18">
+      <circle cx="900" cy="264" r="293"/><circle cx="900" cy="264" r="330"/><circle cx="900" cy="264" r="369"/>
+    </g>
+    <rect x="70" y="87" width="80" height="80" rx="22" fill="#3263ef"/>
+    <use href="#mark" x="90" y="123" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#mark"/>
+    <text x="170" y="155" fill="white" font-size="80" font-weight="700" letter-spacing="-3">SinkCast</text>
+    <text x="70" y="238" fill="#f6f9ff" font-size="36" font-weight="700">电脑听题，手机看回答</text>
+    <text x="72" y="292" fill="#bcd2f4" font-size="24">本地实时字幕  ·  语义校对  ·  口语化参考回答</text>
+    <g transform="translate(75 386)">
+      <path stroke="url(#wave)" fill="none" stroke-width="7" stroke-linecap="round"
+        d="M0 -2v4 M14 -5v10 M28 -10v20 M42 -4v8 M56 -15v30 M70 -29v58 M84 -17v34 M98 -38v76 M112 -53v106 M126 -26v52 M140 -14v28 M154 -33v66 M168 -10v20 M182 -6v12 M196 -9v18 M210 -3v6 M224 -5v10 M238 -14v28 M252 -8v16 M266 -29v58 M280 -45v90 M294 -23v46 M308 -35v70 M322 -12v24 M336 -18v36 M350 -34v68 M364 -51v102 M378 -28v56 M392 -7v14 M406 -18v36 M420 -10v20 M434 -3v6 M448 -8v16 M462 -3v6 M476 -16v32 M490 -32v64 M504 -12v24 M518 -21v42 M532 -5v10 M546 -3v6 M560 -6v12 M574 -2v4"/>
+    </g>
+    <g transform="translate(695 37)">
+      <rect x="-9" y="-9" width="446" height="565" rx="50" fill="#091935" stroke="#809cdc" stroke-width="2"/>
+      <rect width="428" height="544" rx="42" fill="#f3f5fa"/>
+      <rect x="27" y="26" width="36" height="36" rx="10" fill="#315deb"/>
+      <use transform="translate(35 42) scale(.50)" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#mark"/>
+      <text x="72" y="53" font-size="24" fill="#102141" font-weight="700">SinkCast</text>
+      <circle cx="268" cy="44" r="5" fill="#0caf84"/>
+      <text x="281" y="50" font-size="16" fill="#08765c">已连接</text>
+      <rect x="354" y="23" width="47" height="42" rx="12" fill="white" stroke="#dbe1ef"/>
+      <text x="364" y="51" font-size="16" font-weight="bold" fill="#193055">A<tspan font-size="21">A</tspan></text>
+      <rect x="18" y="86" width="392" height="345" rx="21" fill="white" stroke="#dae3f4"/>
+      <rect x="40" y="107" width="83" height="32" rx="8" fill="#edf2ff"/>
+      <text x="52" y="129" font-size="17" font-weight="bold" fill="#2854cd">问题 03</text>
+      <text x="310" y="129" fill="#6a7793" font-size="17">00:05:12</text>
+      <g font-size="25" font-weight="bold" fill="#132443">
+        <text x="40" y="181">同一条消息投递了两次，</text>
+        <text x="40" y="217">怎么避免重复扣库存？</text>
+      </g>
+      <path d="M40 244H388" stroke="#dbe2ef"/>
+      <path d="M41 268h19v14H46l-5 4z M46 273h9 M46 277h5" stroke="#305cde" stroke-width="1.6" fill="none" stroke-linejoin="round"/>
+      <text x="70" y="283" font-size="18" font-weight="bold" fill="#2956d9">AI 参考回答</text>
+      <g font-size="21" fill="#1b2e4a">
+        <text x="40" y="325">我会把消息 ID 设为唯一键，在同</text>
+        <text x="40" y="360">一个事务里写消费记录、扣库存。</text>
+        <text x="40" y="395">如果记录已存在，就跳过这次扣减。</text>
+      </g>
+    </g>
+  </g>
+</svg>
