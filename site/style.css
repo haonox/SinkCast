@@ -239,6 +239,15 @@ h1 em {
   white-space: nowrap;
   font-size: 0.87em;
 }
+.decision {
+  white-space: nowrap;
+}
+.decision img {
+  width: 1.25em;
+  height: 1.25em;
+  margin-left: 0.12em;
+  vertical-align: -0.24em;
+}
 .actions {
   gap: 16px;
   margin-top: 32px;
