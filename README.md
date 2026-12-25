@@ -2,7 +2,7 @@
 
 **把远程面试里的提问变成实时中文字幕，让手机跟上每一次追问。**
 
-[下载 Ubuntu 版](https://github.com/haonox/SinkCast/releases/latest) · [技术报告](doc/technical-report.md) · [反馈问题](https://github.com/haonox/SinkCast/issues)
+[项目主页](https://haonox.github.io/SinkCast/) · [下载 Ubuntu 版](https://github.com/haonox/SinkCast/releases/latest) · [技术报告](doc/technical-report.md) · [反馈问题](https://github.com/haonox/SinkCast/issues)
 
 ![SinkCast 手机问答示意图。面试官询问如何避免重复扣库存，手机显示简短的参考回答。](doc/preview.svg)
 

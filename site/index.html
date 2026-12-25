@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SinkCast · 远程面试实时字幕与手机问答</title>
+  <meta name="description" content="在 Ubuntu 本地转写面试官的提问，可选 DeepSeek 校对并结合简历生成简短参考回答。手机扫码查看，无需安装 App。">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="https://haonox.github.io/SinkCast/">
+  <meta property="og:title" content="SinkCast · 电脑听题，手机看回答">
+  <meta property="og:description" content="面向一对一远程面试的 Ubuntu 实时中文字幕工具。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://haonox.github.io/SinkCast/">
+  <meta property="og:image" content="https://haonox.github.io/SinkCast/preview.png">
+  <link rel="icon" href="./logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="github" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.5-2.6-.3-5.4-1.3-5.4-5.9 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.2-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.9 0C17.3 5 18.3 5.3 18.3 5.3c.7 1.6.3 2.8.2 3.1.7.8 1.2 1.9 1.2 3.1 0 4.6-2.8 5.6-5.4 5.9.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/>
+  </symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="m6 18 12-12M6 6h12v12"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m10 8 6 4-6 4z" fill="currentColor" stroke-width="1"/></symbol>
+  <symbol id="audio" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-15v18m4-13v8m4-11v14m4-9v4"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path d="M10 4c1 6 2 7 8 8-6 1-7 2-8 8-1-6-2-7-8-8 6-1 7-2 8-8Zm9-2v6m-3-3h6m-3 12v4m-2-2h4"/></symbol>
+  <symbol id="profile" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="10" cy="10" r="2.5"/><path d="M6 17c1-4 7-4 8 0m1-8h3m-3 4h3"/></symbol>
+  <symbol id="mobile" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 5h4m-3 14h2"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</svg>
+
+<header>
+  <nav class="wrap" aria-label="主要导航">
+    <a href="./" class="brand"><img src="./logo.svg" alt="" width="37" height="37">SinkCast</a>
+    <div class="nav-links" id="nav-links">
+      <a href="#features">功能亮点</a>
+      <a href="#start">快速开始</a>
+      <a href="#faq">常见问题</a>
+      <a href="https://github.com/haonox/SinkCast/blob/main/doc/technical-report.md">技术报告<svg><use href="#out"/></svg></a>
+    </div>
+    <a class="github" href="https://github.com/haonox/SinkCast"><svg><use href="#github"/></svg>GitHub</a>
+    <button class="menu" type="button" aria-controls="nav-links" aria-expanded="false" aria-label="导航菜单"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/></svg></button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="intro">
+        <a class="release" href="https://github.com/haonox/SinkCast/releases/latest"><span></span>v0.1.0 已发布<svg><use href="#next"/></svg></a>
+        <h1>电脑听题，<br><em>手机看回答。</em></h1>
+        <p>为一对一远程面试打造。SinkCast 在本地实时转写中文，结合简历和岗位要求，把简短的参考回答送到手机。</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/haonox/SinkCast/releases/download/v0.1.0/sinkcast-v0.1.0-linux-amd64.tar.gz"><svg><use href="#down"/></svg>下载 Ubuntu 版</a>
+          <button type="button" class="button secondary" id="try"><svg><use href="#play"/></svg>体验演示</button>
+        </div>
+        <div class="support">Ubuntu x86-64 <i></i> 无需 GPU <i></i> 手机免安装</div>
+      </div>
+
+      <div class="art">
+        <svg class="wave" viewBox="0 0 1000 520" fill="none" aria-hidden="true" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="colors"><stop stop-color="#4cd4ff" stop-opacity="0"/><stop offset=".16" stop-color="#479aff"/><stop offset=".34" stop-color="#255aff"/><stop offset=".58" stop-color="#738bff"/><stop offset=".77" stop-color="#446cff"/><stop offset="1" stop-color="#a880ff"/></linearGradient>
+          </defs>
+          <g id="threads" stroke="url(#colors)"></g>
+          <g id="particles" fill="#5387ff"></g>
+        </svg>
+        <div class="phone" role="group" aria-label="手机问答示例，可调整字号或展开上一题">
+          <div class="display">
+            <div class="statusbar" aria-hidden="true">9:41<span></span>
+              <svg viewBox="0 0 66 16" fill="currentColor" stroke="none">
+                <path d="M0 10h3v4H0zm5-3h3v7H5zm5-3h3v10h-3zm5-3h3v13h-3zM22 5q9-9 18 0l-2 2q-7-7-14 0zm3 3q6-6 12 0l-2 2q-4-4-8 0zm3 3q3-3 6 0l-3 3z"/>
+                <rect x="44" y="2" width="19.5" height="12" rx="3" stroke="currentColor" stroke-width=".9" fill="none"/>
+                <rect x="45.6" y="3.6" width="16.3" height="8.8" rx="1.6"/><path d="M65 6q2 2 0 4z"/>
+              </svg>
+            </div>
+            <div class="phone-head">
+              <img src="./logo.svg" width="24" height="24" alt="">SinkCast
+              <small>已连接</small>
+              <button type="button" id="font" aria-expanded="false" aria-controls="sizes" aria-label="调整示例字号"><span>A</span>A</button>
+              <div id="sizes" hidden>
+                <button value="14">特小</button><button value="16">小</button><button value="19" aria-pressed="true">标准</button><button value="21">大</button><button value="23">特大</button>
+              </div>
+            </div>
+            <div class="phone-scroll" tabindex="0" aria-label="模拟面试问答记录">
+              <div class="card">
+                <div class="meta"><b>问题 03</b><span>00:05:12</span></div>
+                <h3>如何避免 Kafka 消息<br>被重复消费？</h3>
+                <div class="answer-label"><svg><use href="#spark"/></svg>AI 参考回答</div>
+                <p>我会在消费端做幂等处理。比如用消息 ID 做唯一键，把写入消费记录和业务更新放在同一个事务里，重复消息就不会让业务执行两次。</p>
+              </div>
+              <div class="previous">此前提问</div>
+              <details><summary><b>02</b>为什么选择 Kafka？<svg><use href="#next"/></svg></summary><p>订单高峰时我希望先把请求接住，再让下游按自己的速度处理。Kafka 还支持回放，方便出错后重试。</p></details>
+              <details><summary><b>01</b>请简单介绍一下自己<svg><use href="#next"/></svg></summary><p>我主要做 Go 后端开发，最近在负责订单服务，重点是高峰期的稳定性和消息处理。</p></details>
+            </div>
+            <div class="gesture"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" aria-label="功能亮点">
+    <div class="wrap features">
+      <article><svg><use href="#audio"/></svg><h2>本地实时转写</h2><p>用 CPU 把会议声音转成中文字幕，原始音频留在电脑上。</p></article>
+      <article><svg><use href="#spark"/></svg><h2>上下文校对</h2><p>DeepSeek 校对术语，结合前文补全追问并标注推断。</p></article>
+      <article><svg><use href="#profile"/></svg><h2>个性化参考回答</h2><p>结合简历和岗位说明，用一到三句话说清重点，方便开口。</p></article>
+      <article><svg><use href="#mobile"/></svg><h2>手机扫码同步</h2><p>浏览器查看最近 30 道问答，支持五档字号、深色模式和断线重连。</p></article>
+    </div>
+  </section>
+
+  <section class="wrap guide" id="start">
+    <div>
+      <h2>快速开始</h2>
+      <p>准备一台 Ubuntu x86-64 电脑，先试试本地字幕。</p>
+      <div class="steps">
+        <button type="button" aria-pressed="true" data-mode="local"><span>1</span>运行本地字幕</button>
+        <button type="button" aria-pressed="false" data-mode="phone"><span>2</span>连接手机问答</button>
+      </div>
+    </div>
+    <div class="instructions">
+      <div id="local">
+        <p><a href="https://github.com/haonox/SinkCast/releases/latest">下载并解压发行包</a>，在解压后的目录打开终端。首次使用需联网下载约 128 MiB 的语音模型。</p>
+        <pre><code>sudo apt install pulseaudio-utils curl bzip2
+./scripts/download-model.sh
+./bin/sinkcast start</code></pre>
+        <p>看到 <code>Listening</code> 后播放一段中文对话。按 <kbd>Ctrl+C</kbd> 停止。</p>
+      </div>
+      <div id="phone" hidden>
+        <p>在解压目录新建 <code>.env</code>，写入 <code>DEEPSEEK_API_KEY=你的密钥</code>。将个人经历写入 <code>workspace/resume.md</code>，岗位要求写入 <code>workspace/job.md</code>。</p>
+        <pre><code>./bin/sinkcast start --phone</code></pre>
+        <p>手机和电脑接入同一可信局域网，用手机扫描终端二维码。使用前请阅读下方的<a href="#privacy">数据说明</a>。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap faq">
+      <h2>常见问题</h2>
+      <div>
+        <details><summary>需要注册账号或付费吗？</summary><p>本地字幕不需要账号或 API Key，安装完模型后可以离线使用。AI 校对、参考回答和手机问答需要自己的 DeepSeek API Key，会产生接口费用。</p></details>
+        <details><summary>支持哪些会议软件？会听到我的声音吗？</summary><p>腾讯会议、Zoom、浏览器等应用只要使用启动时的系统默认输出即可。SinkCast 不直接采集麦克风，但会听到本机回放和其他应用的声音。更换输出设备后请重启程序。</p></details>
+        <details id="privacy"><summary>哪些数据会发送到电脑以外？</summary><p>开启 AI 校对后，本次面试的文字和发言历史会发给 DeepSeek。生成参考回答时还会发送简历和岗位说明。手机通过明文 HTTP 接收问答，只在可信局域网中使用，请勿分享二维码和配对链接。</p></details>
+        <details><summary>可以用在真实面试中吗？</summary><p>请先确认面试规则允许使用辅助工具，并取得参与者对转写及数据分享的同意。建议先用于模拟练习，核对推断和回答，避免透露保密信息。</p></details>
+        <details><summary>如何保存面试文字？</summary><p>默认不保存录音或转写文件。启动时加上 <code>-o transcripts/interview.txt</code>，即可保存定稿。AI 模式另存本地原文。参考回答不会写入这两份文件。</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <a class="brand" href="./"><img src="./logo.svg" width="28" height="28" alt="">SinkCast</a>
+  <a href="https://github.com/haonox/SinkCast">查看源码</a>
+  <a href="https://github.com/haonox/SinkCast/releases">版本记录</a>
+  <a href="https://github.com/haonox/SinkCast/issues">反馈问题</a>
+</footer>
+
+<dialog id="demo" aria-labelledby="demo-title">
+  <div class="dialog-head"><h2 id="demo-title">模拟一轮面试</h2><button aria-label="关闭演示" id="close"><svg><use href="#cross"/></svg></button></div>
+  <p>预设文字演示，不采集声音，也不调用 AI。</p>
+  <div id="timeline" aria-live="polite"></div>
+  <div class="demo-controls">
+    <button id="again">重新播放</button>
+    <button id="another" class="button primary">下一题<svg><use href="#next"/></svg></button>
+  </div>
+</dialog>
+</body>
+</html>
