@@ -207,7 +207,9 @@ make model
 - **提示找不到动态库。** 发行包要完整解压，不能只移动 `bin/sinkcast`。源码构建可在当前电脑重新执行 `make build`。
 - **模型下载失败。** 确认能访问 [sherpa-onnx 模型发布页](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models)。也可将脚本指定的同名 `.tar.bz2` 放入模型父目录，再运行下载脚本校验 SHA-256 并解压。
 
-## 8. 依赖和测试材料
+## 8. 开源许可、依赖和测试材料
+
+SinkCast 的原创代码和文档采用 [Apache License 2.0](../LICENSE)（`Apache-2.0`），版权声明见 [NOTICE](../NOTICE)。打包脚本将这两个文件放在发行包根目录。第三方组件、模型和外部 API 服务仍适用各自的条款。
 
 语音推理通过 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 和 [ONNX Runtime](https://github.com/microsoft/onnxruntime) 运行 [X-ASR](https://github.com/Gilgamesh-J/X-ASR)。发行包中的 `licenses/` 包含 Go、所用模块和 ONNX Runtime 的许可与声明。模型下载地址和摘要固定在 `scripts/download-model.sh`。
 

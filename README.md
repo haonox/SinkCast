@@ -1,5 +1,7 @@
 # SinkCast
 
+[![Apache License 2.0](doc/license.svg)](LICENSE)
+
 **把远程面试里的提问变成实时中文字幕，让手机跟上每一次追问。**
 
 [项目主页](https://haonox.github.io/SinkCast/) · [下载 Ubuntu 版](https://github.com/haonox/SinkCast/releases/latest) · [技术报告](doc/technical-report.md) · [反馈问题](https://github.com/haonox/SinkCast/issues)
@@ -40,3 +42,7 @@ sudo apt install pulseaudio-utils curl bzip2
 > **使用前请确认参与者同意，并遵守面试规则。** 默认输出中的其他声音也会被转写。AI 模式会将文字和历史发送给 DeepSeek，生成回答时还会发送简历与岗位说明，可能产生费用。请移除敏感信息并核对 AI 结果。手机网页使用明文 HTTP，请勿分享配对链接或二维码。
 
 [从源码构建、配置说明和常见问题 →](doc/technical-report.md)
+
+## 开源许可
+
+Copyright 2026 haonox。SinkCast 采用 [Apache License 2.0](LICENSE)，详见 [NOTICE](NOTICE)。第三方组件和单独下载的语音模型遵循各自的许可条款。

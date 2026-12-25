@@ -13,8 +13,8 @@ name="sinkcast-v$("$tmp/sinkcast" version | awk '{print $NF}')-linux-amd64"
 root="$tmp/$name"
 mkdir -p "$root"/{bin,lib,licenses,scripts,doc}
 mv "$tmp/sinkcast" "$root/bin/"
-cp README.md "$root/"
-cp doc/technical-report.md doc/preview.svg "$root/doc/"
+cp README.md LICENSE NOTICE "$root/"
+cp doc/technical-report.md doc/preview.svg doc/license.svg "$root/doc/"
 cp scripts/download-model.sh "$root/scripts/"
 
 # The default cgo RUNPATH points into the builder's Go module cache.

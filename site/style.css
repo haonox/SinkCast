@@ -719,8 +719,20 @@ footer {
   font-size: 14px;
   color: var(--muted);
 }
-footer .brand {
+footer .identity {
+  display: grid;
+  gap: 8px;
   margin-right: auto;
+  font-size: 13px;
+}
+footer [rel='license'] {
+  color: var(--blue);
+}
+footer [rel='license']:hover {
+  text-decoration: underline;
+}
+footer .brand {
+  width: fit-content;
   font-size: 21px;
 }
 
@@ -1038,7 +1050,7 @@ dialog > p {
     flex-wrap: wrap;
     gap: 18px 25px;
   }
-  footer .brand {
+  footer .identity {
     width: 100%;
   }
   dialog {

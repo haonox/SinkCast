@@ -1,0 +1,9 @@
+SinkCast
+Copyright 2026 haonox
+
+SinkCast is licensed under the Apache License, Version 2.0.
+See LICENSE for the full text.
+
+Third-party components retain their respective licenses and notices.
+Binary distributions include these in the licenses/ directory.
+The separately downloaded X-ASR model is subject to its upstream terms.

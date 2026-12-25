@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="145" height="22" viewBox="0 0 145 22" role="img" aria-label="License: Apache 2.0">
+  <title>License: Apache 2.0</title>
+  <rect width="145" height="22" rx="5" fill="#245afb"/>
+  <path fill="#26364f" d="M5 0h54v22H5a5 5 0 0 1-5-5V5a5 5 0 0 1 5-5Z"/>
+  <g fill="white" font-family="Verdana,Arial,sans-serif" font-size="12" text-anchor="middle">
+    <text x="29.5" y="15">License</text>
+    <text x="102" y="15">Apache 2.0</text>
+  </g>
+</svg>
