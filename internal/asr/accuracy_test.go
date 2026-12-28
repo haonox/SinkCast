@@ -5,12 +5,11 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 	"unicode"
 
-	sherpa "github.com/k2-fsa/sherpa-onnx-go-linux/v2"
+	sherpa "github.com/k2-fsa/sherpa-onnx-go/v2/sherpa_onnx"
 
 	"github.com/haonox/SinkCast/internal/asr"
 	"github.com/haonox/SinkCast/internal/audio"
@@ -57,15 +56,6 @@ func timing(values []time.Duration) string {
 	}
 	slices.Sort(values)
 	return values[(len(values)-1)/2].Round(time.Millisecond).String() + "/" + values[len(values)-1].Round(time.Millisecond).String()
-}
-
-func usage(t *testing.T) (time.Duration, int64) {
-	t.Helper()
-	var u syscall.Rusage
-	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &u); err != nil {
-		t.Fatal(err)
-	}
-	return time.Duration(u.Utime.Nano() + u.Stime.Nano()), u.Maxrss
 }
 
 func (s score) report(t *testing.T, group string) {

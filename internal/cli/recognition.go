@@ -22,6 +22,7 @@ type recognitionOptions struct {
 	phoneAddr             string
 	viewer                *phone.Server
 	threads               int
+	device                int
 	path                  string
 	partial, timestamps   bool
 	verbose, quiet        bool
@@ -29,6 +30,7 @@ type recognitionOptions struct {
 
 func (o *recognitionOptions) flags(cmd *cobra.Command) {
 	flags := cmd.Flags()
+	flags.IntVar(&o.device, "device", -1, "playback index from sinkcast devices (-1 uses the default output)")
 	flags.BoolVar(&o.ai, "ai", false, "send finalized text and full session history to DeepSeek (requires DEEPSEEK_API_KEY)")
 	flags.BoolVar(&o.answer, "answer", false, "show short reference answers using workspace/resume.md and job.md (sends both to DeepSeek, implies --ai)")
 	flags.BoolVar(&o.phoneMode, "phone", false, "serve questions and answers on the LAN (implies --answer and --ai)")

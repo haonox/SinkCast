@@ -8,7 +8,10 @@ import (
 )
 
 func main() {
-	if err := cli.NewRootCommand().Execute(); err != nil {
+	restore := prepareConsole()
+	err := cli.NewRootCommand().Execute()
+	restore()
+	if err != nil {
 		fmt.Fprintln(os.Stderr, "sinkcast:", err)
 		os.Exit(1)
 	}

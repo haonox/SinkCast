@@ -51,6 +51,9 @@ func formatDevices(devices audio.Devices) string {
 		fmt.Fprintf(&out, "\n[%d] %s\n", sink.Index, label)
 		fmt.Fprintf(&out, "  Sink:     %s\n  Monitor:  %s\n", sink.Name, monitor)
 		fmt.Fprintf(&out, "  State:    %s\n", sink.State)
+		if sink.SampleRate == 0 {
+			continue
+		}
 		fmt.Fprintf(&out, "  Audio:    %d Hz, %d ch, %s\n", sink.SampleRate, sink.Channels, sink.Format)
 	}
 	return out.String()

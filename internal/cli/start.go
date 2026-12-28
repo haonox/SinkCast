@@ -24,7 +24,7 @@ func newStartCommand() *cobra.Command {
 	var opts recognitionOptions
 	cmd := &cobra.Command{
 		Use:     "start",
-		Short:   "Transcribe the default audio output live in Chinese",
+		Short:   "Transcribe a playback device live in Chinese",
 		Example: "  sinkcast start -o transcripts/meeting.txt\n  sinkcast start --ai -o transcripts/interview.txt\n  sinkcast start --answer\n  sinkcast start --phone",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -75,7 +75,7 @@ func start(ctx context.Context, cmd *cobra.Command, opts recognitionOptions) err
 	}
 	defer engine.Close()
 	opts.debug(cmd, "model loaded", "path", dir, "threads", opts.threads, "load", time.Since(begin))
-	sink, err := defaultOutput(ctx)
+	sink, err := selectOutput(ctx, opts.device)
 	if err != nil {
 		return err
 	}
@@ -105,14 +105,14 @@ func isTerminal(w io.Writer) bool {
 	return ok && term.IsTerminal(int(f.Fd()))
 }
 
-func defaultOutput(ctx context.Context) (audio.Sink, error) {
+func selectOutput(ctx context.Context, index int) (audio.Sink, error) {
 	lookup, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	devices, err := audio.Discover(lookup)
 	if err != nil {
 		return audio.Sink{}, err
 	}
-	return devices.DefaultOutput()
+	return devices.Output(index)
 }
 
 func withSignals(parent context.Context, run func(context.Context) error) error {

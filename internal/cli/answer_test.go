@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -30,7 +31,7 @@ func TestWorkspace(t *testing.T) {
 	for name, text := range map[string]string{"resume.md": "我的项目", "job.md": "开发岗位"} {
 		path := filepath.Join(dir, name)
 		info, err := os.Stat(path)
-		if err != nil || info.Mode().Perm() != 0600 {
+		if err != nil || runtime.GOOS != "windows" && info.Mode().Perm() != 0600 {
 			t.Fatal(name, err)
 		}
 		f, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0600)

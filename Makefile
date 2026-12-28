@@ -58,3 +58,7 @@ test-context:
 # Real API calls in a temporary workspace with synthetic interview data.
 test-answer: build model
 	dbus-run-session -- ./scripts/test-live.sh answer
+
+.PHONY: package-windows
+package-windows:
+	./scripts/package-windows.sh

@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -21,21 +22,38 @@ func TestCreateTextExclusive(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer f.Close()
-	if info, err := f.Stat(); err != nil || info.Mode().Perm()&0077 != 0 {
+	if info, err := f.Stat(); err != nil || runtime.GOOS != "windows" && info.Mode().Perm()&0077 != 0 {
 		t.Fatalf("unexpected file permissions: %v, %v", info, err)
 	}
 	if _, err := f.WriteString("原文"); err != nil {
 		t.Fatal(err)
 	}
-	link := path + ".link"
-	if err := os.Symlink(path, link); err != nil {
-		t.Fatal(err)
-	}
-	for _, name := range []string{path, link} {
-		if _, err := CreateText(name); !errors.Is(err, os.ErrExist) {
+	assertExists := func(t *testing.T, name string) {
+		t.Helper()
+		file, err := CreateText(name)
+		if file != nil {
+			file.Close()
+		}
+		if !errors.Is(err, os.ErrExist) {
 			t.Errorf("expected an existing-file error for %q, got %v", name, err)
 		}
 	}
+	assertExists(t, path)
+	t.Run("symlink", func(t *testing.T) {
+		link := path + ".link"
+		err := os.Symlink(path, link)
+		// Windows may require Developer Mode. Some compatibility layers also
+		// report success without actually creating a link.
+		if runtime.GOOS == "windows" {
+			if _, statErr := os.Lstat(link); os.IsNotExist(statErr) {
+				t.Skipf("symlink unavailable: %v", err)
+			}
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		assertExists(t, link)
+	})
 	if data, err := os.ReadFile(path); err != nil || string(data) != "原文" {
 		t.Fatalf("original file changed: %q, %v", data, err)
 	}

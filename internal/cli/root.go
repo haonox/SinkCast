@@ -6,13 +6,13 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const version = "0.1.0"
+var version = "0.1.0"
 
 // NewRootCommand builds the SinkCast command tree.
 func NewRootCommand() *cobra.Command {
 	root := &cobra.Command{
 		Use:           "sinkcast",
-		Short:         "Local real-time transcription of system audio on Linux",
+		Short:         "Local real-time transcription of system audio on Ubuntu and Windows",
 		Version:       version,
 		SilenceErrors: true,
 		SilenceUsage:  true,

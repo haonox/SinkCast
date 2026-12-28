@@ -14,20 +14,23 @@ import (
 )
 
 func newMonitorCommand() *cobra.Command {
-	return &cobra.Command{
+	var device int
+	cmd := &cobra.Command{
 		Use:   "monitor",
-		Short: "Show live levels of the default output without saving audio",
+		Short: "Show live levels of a playback device without saving audio",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return withSignals(cmd.Context(), func(ctx context.Context) error {
-				return monitor(ctx, cmd.OutOrStdout())
+				return monitor(ctx, cmd.OutOrStdout(), device)
 			})
 		},
 	}
+	cmd.Flags().IntVar(&device, "device", -1, "playback index from sinkcast devices (-1 uses the default output)")
+	return cmd
 }
 
-func monitor(ctx context.Context, out io.Writer) error {
-	sink, err := defaultOutput(ctx)
+func monitor(ctx context.Context, out io.Writer, device int) error {
+	sink, err := selectOutput(ctx, device)
 	if err != nil {
 		return err
 	}

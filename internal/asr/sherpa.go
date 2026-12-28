@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	sherpa "github.com/k2-fsa/sherpa-onnx-go-linux/v2"
+	sherpa "github.com/k2-fsa/sherpa-onnx-go/v2/sherpa_onnx"
 
 	"github.com/haonox/SinkCast/internal/audio"
 )
@@ -68,7 +68,7 @@ func New(dir string, threads int) (*Recognizer, error) {
 	for _, path := range []string{t.Encoder, t.Decoder, t.Joiner, cfg.ModelConfig.Tokens} {
 		stat, err := os.Stat(path)
 		if err != nil {
-			return nil, fmt.Errorf("check X-ASR model (run './scripts/download-model.sh' or 'make model'): %w", err)
+			return nil, fmt.Errorf("check X-ASR model (extract the complete Windows ZIP or run 'make model' on Ubuntu): %w", err)
 		}
 		if !stat.Mode().IsRegular() || stat.Size() == 0 {
 			return nil, fmt.Errorf("invalid model file: %s", path)

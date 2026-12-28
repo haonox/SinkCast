@@ -14,7 +14,6 @@ import (
 	"net/http"
 	"net/netip"
 	"slices"
-	"strings"
 	"sync"
 	"time"
 
@@ -47,6 +46,14 @@ type Server struct {
 	closeOnce sync.Once
 }
 
+type networkKind int
+
+const (
+	ignored networkKind = iota
+	wired
+	wifi
+)
+
 // Prefer a physical Wi-Fi interface to Ethernet. A bridge or VPN must be
 // explicitly selected to avoid advertising an unreachable Docker address.
 func autoAddress() (string, error) {
@@ -57,6 +64,10 @@ func autoAddress() (string, error) {
 	var ethernet string
 	for _, iface := range ifaces {
 		if iface.Flags&net.FlagUp == 0 || iface.Flags&(net.FlagLoopback|net.FlagPointToPoint) != 0 {
+			continue
+		}
+		kind := interfaceKind(iface)
+		if kind == ignored {
 			continue
 		}
 		addrs, err := iface.Addrs()
@@ -70,9 +81,9 @@ func autoAddress() (string, error) {
 			}
 			host := net.JoinHostPort(p.Addr().String(), "0")
 			switch {
-			case strings.HasPrefix(iface.Name, "wl"):
+			case kind == wifi:
 				return host, nil
-			case ethernet == "" && (strings.HasPrefix(iface.Name, "en") || strings.HasPrefix(iface.Name, "eth")):
+			case ethernet == "" && kind == wired:
 				ethernet = host
 			}
 		}

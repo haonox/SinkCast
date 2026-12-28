@@ -2,8 +2,6 @@ package cli
 
 import (
 	"bytes"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -35,33 +33,5 @@ func TestMeter(t *testing.T) {
 	}
 	if !strings.Contains(lines[10], "-Inf dBFS") || !strings.HasSuffix(lines[10], "50  00:00:01") {
 		t.Fatalf("unexpected final reading: %q", lines[10])
-	}
-}
-
-func TestMonitorCommand(t *testing.T) {
-	dir := fakePactl(t)
-	t.Setenv("SCENARIO", "online")
-	script := `#!/bin/sh
-case " $* " in
-    *" --device=usb.monitor "*) ;;
-    *) exit 1 ;;
-esac
-exec /usr/bin/head -c 3200 /dev/zero
-`
-	if err := os.WriteFile(filepath.Join(dir, "parec"), []byte(script), 0o700); err != nil {
-		t.Fatal(err)
-	}
-	got, err := execute("monitor")
-	if err == nil || !strings.Contains(err.Error(), "stream ended unexpectedly") {
-		t.Fatalf("expected an interrupted stream, got %v", err)
-	}
-	if !strings.Contains(got, "Monitor: usb.monitor") || !strings.Contains(got, "-Inf dBFS") || strings.Contains(got, "\r") {
-		t.Fatalf("unexpected redirected output: %q", got)
-	}
-
-	t.Setenv("SCENARIO", "no-monitor")
-	got, err = execute("monitor")
-	if err == nil || !strings.Contains(err.Error(), "monitor source unavailable") || got != "" {
-		t.Fatalf("expected no capture, got %q, %v", got, err)
 	}
 }

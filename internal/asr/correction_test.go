@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	sherpa "github.com/k2-fsa/sherpa-onnx-go-linux/v2"
+	sherpa "github.com/k2-fsa/sherpa-onnx-go/v2/sherpa_onnx"
 
 	"github.com/haonox/SinkCast/internal/asr"
 	"github.com/haonox/SinkCast/internal/deepseek"
