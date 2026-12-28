@@ -6,14 +6,14 @@ export CC=${WINDOWS_CC:-x86_64-w64-mingw32-gcc}
 for tool in "$CC" zip; do
     command -v "$tool" >/dev/null || { echo "Missing $tool" >&2; exit 1; }
 done
-version=0.2.0-preview.1
+version=$(<internal/cli/version.txt)
 name=sinkcast-v$version-windows-amd64
 mkdir -p dist
 tmp=$(mktemp -d dist/.windows.XXXXXXXX)
 trap 'rm -rf -- "$tmp"' EXIT
 root=$tmp/$name
 mkdir -p "$root"/{licenses,workspace}
-go build -trimpath -buildvcs=false -ldflags="-s -w -X github.com/haonox/SinkCast/internal/cli.version=$version" \
+go build -trimpath -buildvcs=false -ldflags='-s -w' \
     -o "$root/sinkcast.exe" ./cmd/sinkcast
 sherpa=$(go list -m -f '{{.Dir}}' github.com/k2-fsa/sherpa-onnx-go-windows/v2)
 cp "$sherpa"/lib/x86_64-pc-windows-gnu/{sherpa-onnx-c-api,onnxruntime}.dll "$root/"
@@ -40,7 +40,9 @@ CHECKSUMS
 # Never include the developer's .env or interview materials.
 printf 'DEEPSEEK_API_KEY=\r\n' >"$root/.env"
 touch "$root"/workspace/{resume,job}.md
-sed 's/$/\r/' scripts/windows/start.bat >"$root/start.bat"
+for script in start.bat start-background.bat stop.bat; do
+    sed 's/$/\r/' "scripts/windows/$script" >"$root/$script"
+done
 sed 's/$/\r/' doc/windows.md >"$root/README.txt"
 (cd "$tmp" && zip -q -r -X "$name.zip" "$name")
 mv "$tmp/$name.zip" dist/

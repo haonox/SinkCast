@@ -6,7 +6,7 @@ export LC_ALL=C.UTF-8
 mode=${1:-smoke}
 extra=()
 case "$mode" in
-    smoke) ;;
+    smoke|background) ;;
     ai) extra=(--ai) ;;
     answer) extra=(--answer) ;;
     interview|long) source ./scripts/interview.sh ;;
@@ -22,6 +22,9 @@ pids=()
 cleanup() {
     local result=$?
     if [[ -n ${live:-} ]]; then kill "$live" 2>/dev/null || true; fi
+    if [[ $mode == background && -n ${project:-} ]]; then
+        "$project/bin/sinkcast" stop >/dev/null || true
+    fi
     for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
     wait || true
     if [[ $result != 0 && -s "$work/out" ]]; then tail "$work/out" >&2; fi
@@ -33,7 +36,7 @@ trap cleanup EXIT
 wait_for() {
     for ((i=0; i<150; i++)); do
         if "$@"; then return 0; fi
-        if [[ -n ${live:-} ]] && ! kill -0 "$live" 2>/dev/null; then
+        if [[ $mode != background && -n ${live:-} ]] && ! kill -0 "$live" 2>/dev/null; then
             echo "SinkCast exited while waiting for $*" >&2
             return 1
         fi
@@ -55,6 +58,36 @@ wait_for test_ready
 
 transcript="$work/transcripts/中文测试.txt"
 project=$PWD
+if [[ $mode == background ]]; then
+    # Private state, synthetic speech and an unreachable proxy. No real API or profile.
+    export SINKCAST_MODELS_DIR="$(realpath "${SINKCAST_MODELS_DIR:-models}")"
+    export XDG_CACHE_HOME="$work/cache" DEEPSEEK_API_KEY=test-only
+    export HTTPS_PROXY=http://127.0.0.1:1 NO_PROXY=127.0.0.1
+    cd "$work"
+    app="$project/bin/sinkcast"
+    "$app" start --phone --background --phone-addr 127.0.0.1:0 -o test.txt 2>pairing &
+    live=$!
+    wait_for grep -q '^http://' pairing
+    url=$(grep -m1 '^http://' pairing)
+    events="${url%%#*}events"
+    [[ $(curl -sS -o /dev/null -w '%{http_code}' "$events") == 401 ]]
+    kill -0 "$live"
+    curl -fsSN --max-time 25 -H "Authorization: Bearer ${url#*#}" "$events" >stream &
+    stream_pid=$!
+    pids+=("$stream_pid")
+    wait_for grep -q '已在后台运行' pairing
+    wait "$live"
+    live=
+    "$app" status | grep -q '正在运行'
+    paplay --device=sinkcast_test --latency-msec=40 "$project/testdata/interview/intro.wav"
+    wait_for grep -q '介绍' test.raw.txt
+    "$app" stop
+    wait "$stream_pid"
+    grep -q 'data: end' stream
+    "$app" status | grep -q '未运行'
+    echo "Background capture, pairing and graceful shutdown passed"
+    exit 0
+fi
 if [[ $mode == answer ]]; then
     # Never read the real resume or job description for a test.
     export SINKCAST_MODELS_DIR="$(realpath "${SINKCAST_MODELS_DIR:-models}")"

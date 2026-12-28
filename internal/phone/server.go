@@ -44,6 +44,8 @@ type Server struct {
 	changed   chan struct{}
 	done      chan struct{}
 	closeOnce sync.Once
+	paired    chan struct{}
+	pairOnce  sync.Once
 }
 
 type networkKind int
@@ -112,7 +114,7 @@ func Listen(address string) (*Server, error) {
 	}
 	key := make([]byte, 16)
 	rand.Read(key)
-	s := &Server{token: base64.RawURLEncoding.EncodeToString(key), changed: make(chan struct{}), done: make(chan struct{})}
+	s := &Server{token: base64.RawURLEncoding.EncodeToString(key), changed: make(chan struct{}), done: make(chan struct{}), paired: make(chan struct{})}
 	s.url = "http://" + ln.Addr().String() + "/#" + s.token
 	s.http = &http.Server{Handler: s, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 8192}
 	go s.http.Serve(ln)
@@ -120,6 +122,9 @@ func Listen(address string) (*Server, error) {
 }
 
 func (s *Server) URL() string { return s.url }
+
+// Paired closes after the first authenticated event stream flushes its snapshot.
+func (s *Server) Paired() <-chan struct{} { return s.paired }
 
 // QR uses black on white even on a light terminal. The plain link is always
 // available when the terminal is narrow or does not support block glyphs.
@@ -228,6 +233,7 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 			if !send("data: " + string(data)) {
 				return
 			}
+			s.pairOnce.Do(func() { close(s.paired) })
 		}
 		select {
 		case <-r.Context().Done():

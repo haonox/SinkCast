@@ -20,6 +20,9 @@ func TestStartInvalidConfiguration(t *testing.T) {
 		{[]string{"--ai"}, "DEEPSEEK_API_KEY"},
 		{[]string{"--answer"}, "DEEPSEEK_API_KEY"},
 		{[]string{"--phone"}, "DEEPSEEK_API_KEY"},
+		{[]string{"--background", "--phone=false"}, "--phone=false"},
+		{[]string{"--background", "--answer=false"}, "--answer=false"},
+		{[]string{"--background", "--ai=false"}, "--ai=false"},
 		{[]string{"extra"}, "extra"},
 	} {
 		cmd := NewRootCommand()

@@ -62,3 +62,7 @@ test-answer: build model
 .PHONY: package-windows
 package-windows:
 	./scripts/package-windows.sh
+
+.PHONY: test-background
+test-background: build model
+	dbus-run-session -- ./scripts/test-live.sh background

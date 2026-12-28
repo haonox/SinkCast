@@ -139,3 +139,24 @@ func TestInvalidAddress(t *testing.T) {
 		}
 	}
 }
+
+func TestPairingRequiresAuthenticatedSnapshot(t *testing.T) {
+	s, base, key := startViewer(t)
+	request(t, "GET", base+"/", "", 200)
+	request(t, "GET", base+"/events", "wrong", 401)
+	select {
+	case <-s.Paired():
+		t.Fatal("unverified browser paired")
+	default:
+	}
+	res := request(t, "GET", base+"/events", key, 200)
+	readSnapshot(t, bufio.NewReader(res.Body))
+	select {
+	case <-s.Paired():
+	case <-time.After(2 * time.Second):
+		t.Fatal("authenticated browser did not pair")
+	}
+	res.Body.Close()
+	again := request(t, "GET", base+"/events", key, 200)
+	readSnapshot(t, bufio.NewReader(again.Body))
+}

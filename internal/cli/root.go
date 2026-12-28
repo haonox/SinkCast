@@ -1,12 +1,17 @@
 package cli
 
 import (
+	_ "embed"
 	"fmt"
+	"strings"
 
 	"github.com/spf13/cobra"
 )
 
-var version = "0.1.0"
+//go:embed version.txt
+var versionText string
+
+var version = strings.TrimSpace(versionText)
 
 // NewRootCommand builds the SinkCast command tree.
 func NewRootCommand() *cobra.Command {
@@ -18,7 +23,7 @@ func NewRootCommand() *cobra.Command {
 		SilenceUsage:  true,
 	}
 	root.CompletionOptions.DisableDefaultCmd = true
-	root.AddCommand(newStartCommand(), newDevicesCommand(), newMonitorCommand())
+	root.AddCommand(newStartCommand(), newDevicesCommand(), newMonitorCommand(), newStatusCommand(), newStopCommand())
 	root.SetVersionTemplate("{{.Name}} version {{.Version}}\n")
 	root.AddCommand(&cobra.Command{
 		Use:   "version",

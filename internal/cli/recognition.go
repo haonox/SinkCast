@@ -11,6 +11,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/haonox/SinkCast/internal/background"
 	"github.com/haonox/SinkCast/internal/deepseek"
 	"github.com/haonox/SinkCast/internal/output"
 	"github.com/haonox/SinkCast/internal/phone"
@@ -20,6 +21,8 @@ import (
 type recognitionOptions struct {
 	ai, answer, phoneMode bool
 	phoneAddr             string
+	background            bool
+	startup               *background.Handshake
 	viewer                *phone.Server
 	threads               int
 	device                int
@@ -34,6 +37,7 @@ func (o *recognitionOptions) flags(cmd *cobra.Command) {
 	flags.BoolVar(&o.ai, "ai", false, "send finalized text and full session history to DeepSeek (requires DEEPSEEK_API_KEY)")
 	flags.BoolVar(&o.answer, "answer", false, "show short reference answers using workspace/resume.md and job.md (sends both to DeepSeek, implies --ai)")
 	flags.BoolVar(&o.phoneMode, "phone", false, "serve questions and answers on the LAN (implies --answer and --ai)")
+	flags.BoolVar(&o.background, "background", false, "run independently after phone pairing (implies --phone, use sinkcast stop to end)")
 	flags.StringVar(&o.phoneAddr, "phone-addr", "", "private IPv4:port for --phone (default: Wi-Fi or Ethernet, automatic port)")
 	flags.IntVar(&o.threads, "threads", 1, "CPU inference threads")
 	flags.BoolVar(&o.partial, "partial", false, "show interim text (automatic on terminals)")
@@ -43,6 +47,12 @@ func (o *recognitionOptions) flags(cmd *cobra.Command) {
 	flags.BoolVarP(&o.quiet, "quiet", "q", false, "hide status and statistics, keep warnings and errors")
 	cmd.MarkFlagsMutuallyExclusive("verbose", "quiet")
 	cmd.PreRunE = func(cmd *cobra.Command, args []string) error {
+		if o.background {
+			if flags.Changed("phone") && !o.phoneMode {
+				return errors.New("--background cannot be used with --phone=false")
+			}
+			o.phoneMode = true
+		}
 		if flags.Changed("phone-addr") && (!o.phoneMode || o.phoneAddr == "") {
 			return errors.New("--phone-addr requires --phone and an IPv4 address with a port")
 		}
