@@ -655,11 +655,11 @@ dialog > p {
 .instructions {
   align-self: center;
 }
-.instructions a {
+.guide a {
   color: var(--blue);
   font-weight: 600;
 }
-.instructions a:hover {
+.guide a:hover {
   text-decoration: underline;
 }
 code,
